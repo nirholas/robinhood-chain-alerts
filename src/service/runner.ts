@@ -27,7 +27,7 @@ import { createLogger, type Logger } from './logger.js'
 import { AlertStore } from './store.js'
 
 /** Package version reported by `/health`. Kept in step with package.json. */
-export const VERSION = '0.1.0'
+export const VERSION = '0.1.1'
 
 /** A wired, runnable service. */
 export interface AlertService {

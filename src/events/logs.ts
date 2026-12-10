@@ -3,19 +3,23 @@ import type { Address } from 'viem'
 /**
  * Resilient log fetching for Robinhood Chain's public RPC.
  *
- * Two behaviours of the public endpoint drive this helper, both measured
- * against `https://rpc.mainnet.chain.robinhood.com` while building this
- * package:
+ * Three behaviours of the public endpoint drive this helper, measured against
+ * `https://rpc.mainnet.chain.robinhood.com`:
  *
- * 1. **There is no block-range cap, but there is a 10,000-log result cap.**
- *    A query spanning millions of blocks succeeds if it is selective enough
- *    (the three Odyssey factories return every log they ever emitted in one
- *    call); a query spanning 2,000 blocks fails with
- *    `logs matched by query exceeds limit of 10000` if it is not (a topic-only
- *    Uniswap v3 `Swap` query does). Fixed-size range chunking therefore
- *    cannot guarantee success, so {@link fetchLogRange} bisects the range on
- *    that specific error until each half fits.
- * 2. **It rate limits bursts with `Too Many Requests`.** Those are retried
+ * 1. **A 10,000-log result cap.** A selective query succeeds over a wide range;
+ *    a topic-only Uniswap v3 `Swap` query fails inside 2,000 blocks with
+ *    `logs matched by query exceeds limit of 10000`. Fixed-size chunking cannot
+ *    guarantee success, so {@link fetchLogRange} bisects the range on that
+ *    specific error until each half fits.
+ * 2. **A block-span cap per request** (re-measured 2026-12-10): 10,000,000
+ *    blocks for a query with one address, 100,000 when any filter position
+ *    carries several values. The error names the allowed span
+ *    (`query spans N blocks ..., but only M are allowed for this request`), so
+ *    {@link fetchLogRange} learns M from the first rejection and walks the
+ *    range in windows of that size. Without this, a full-history lookup (a
+ *    deployer's prior launches, a subscriber's USDG payments) fails outright
+ *    now that the chain head is past 134 million blocks.
+ * 3. **It rate limits bursts with `Too Many Requests`.** Those are retried
  *    with exponential backoff rather than surfaced, because a retryable 429
  *    must never advance a caller's block cursor.
  */
@@ -42,6 +46,19 @@ const defaultSleep = (ms: number): Promise<void> => new Promise((resolve) => set
 export function isResultTooLarge(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error)
   return /exceeds limit|too many results|response size exceeded|query returned more than/i.test(message)
+}
+
+/**
+ * The block span the endpoint will accept per request, read from its
+ * `but only N are allowed for this request` rejection, or `null` when the error
+ * is not a block-span rejection.
+ */
+export function parseBlockRangeLimit(error: unknown): bigint | null {
+  const message = error instanceof Error ? error.message : String(error)
+  const match = /but only (\d+) are allowed for this request/i.exec(message)
+  if (!match?.[1]) return null
+  const allowed = BigInt(match[1])
+  return allowed > 0n ? allowed : null
 }
 
 /** `true` when the error is a transient rate limit or timeout worth retrying. */
@@ -80,12 +97,21 @@ export async function fetchLogRange<T>(
   const backoffMs = options.backoffMs ?? 500
   const sleep = options.sleep ?? defaultSleep
 
+  /** Largest span the endpoint has told us it accepts. Learned, never guessed. */
+  let maxSpan: bigint | null = null
+
   const run = async (lo: bigint, hi: bigint): Promise<T[]> => {
+    if (maxSpan !== null && hi - lo + 1n > maxSpan) return runWindows(lo, hi, maxSpan)
     let attempt = 0
     for (;;) {
       try {
         return [...(await fetcher(lo, hi))]
       } catch (error) {
+        const allowed = parseBlockRangeLimit(error)
+        if (allowed !== null && allowed < hi - lo + 1n) {
+          maxSpan = maxSpan === null || allowed < maxSpan ? allowed : maxSpan
+          return runWindows(lo, hi, maxSpan)
+        }
         if (isResultTooLarge(error)) {
           const span = hi - lo
           if (span < minSpan || span === 0n) throw error
@@ -102,6 +128,15 @@ export async function fetchLogRange<T>(
         throw error
       }
     }
+  }
+
+  const runWindows = async (lo: bigint, hi: bigint, span: bigint): Promise<T[]> => {
+    const out: T[] = []
+    for (let start = lo; start <= hi; start += span) {
+      const end = start + span - 1n > hi ? hi : start + span - 1n
+      out.push(...(await run(start, end)))
+    }
+    return out
   }
 
   if (to < from) return []

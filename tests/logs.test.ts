@@ -4,6 +4,7 @@ import {
   fetchLogRange,
   isResultTooLarge,
   isRetryableRpcError,
+  parseBlockRangeLimit,
 } from '../src/events/logs.js'
 import { addr, recordingSleep } from './helpers.js'
 
@@ -31,7 +32,55 @@ describe('error classification', () => {
   })
 })
 
+const rangeCapMessage = (span: bigint, allowed: number, hint = ''): string =>
+  `query spans ${span} blocks (1 to ${span}), but only ${allowed} are allowed for this request; narrow the block range${hint}`
+
+describe('block-range cap', () => {
+  it('reads the allowed span out of the endpoint message', () => {
+    expect(parseBlockRangeLimit(new Error(rangeCapMessage(134630906n, 10000000)))).toBe(10_000_000n)
+    expect(
+      parseBlockRangeLimit(new Error(rangeCapMessage(134630906n, 100000, ', or send one value per position'))),
+    ).toBe(100_000n)
+    expect(parseBlockRangeLimit(new Error(TOO_LARGE))).toBeNull()
+    expect(parseBlockRangeLimit(new Error('nonce too low'))).toBeNull()
+  })
+})
+
 describe('fetchLogRange', () => {
+  it('windows a range the endpoint caps by block span and stitches the logs in order', async () => {
+    const ranges: string[] = []
+    const logs = await fetchLogRange(
+      async (from, to) => {
+        ranges.push(`${from}-${to}`)
+        const span = to - from + 1n
+        if (span > 100n) throw new Error(rangeCapMessage(span, 100))
+        return [`${from}-${to}`]
+      },
+      1n,
+      350n,
+    )
+
+    expect(logs).toEqual(['1-100', '101-200', '201-300', '301-350'])
+    // One probe of the full range, then it never asks for more than the cap again.
+    expect(ranges).toEqual(['1-350', '1-100', '101-200', '201-300', '301-350'])
+  })
+
+  it('still bisects on the result cap inside a span-capped window', async () => {
+    const logs = await fetchLogRange(
+      async (from, to) => {
+        const span = to - from + 1n
+        if (span > 100n) throw new Error(rangeCapMessage(span, 100))
+        if (span > 30n) throw new Error(TOO_LARGE)
+        return [`${from}-${to}`]
+      },
+      0n,
+      99n,
+    )
+    expect(logs.length).toBeGreaterThan(1)
+    expect(logs[0]?.startsWith('0-')).toBe(true)
+    expect(logs[logs.length - 1]?.endsWith('-99')).toBe(true)
+  })
+
   it('returns logs from a single successful call', async () => {
     const logs = await fetchLogRange(async (from, to) => [`${from}-${to}`], 0n, 100n)
     expect(logs).toEqual(['0-100'])

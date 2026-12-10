@@ -44,7 +44,13 @@ export type { PoolEntry, PoolRegistry } from './registry.js'
 export { createLiquidityReader } from './liquidity.js'
 export type { LiquidityReader, LiquidityReaderOptions } from './liquidity.js'
 
-export { batchAddresses, fetchLogRange, isResultTooLarge, isRetryableRpcError } from './logs.js'
+export {
+  batchAddresses,
+  fetchLogRange,
+  isResultTooLarge,
+  isRetryableRpcError,
+  parseBlockRangeLimit,
+} from './logs.js'
 export type { FetchLogRangeOptions } from './logs.js'
 
 export {

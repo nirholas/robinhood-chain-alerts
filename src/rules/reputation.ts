@@ -186,19 +186,26 @@ export function createRpcReputationProvider(
         head,
         options.logOptions ?? {},
       ),
-      fetchLogRange(
-        (from, to) =>
-          client.public.getLogs({
-            address: ODYSSEY_FACTORIES,
-            event: odysseyTokenCreatedEvent,
-            args: { creator: deployer },
-            fromBlock: from,
-            toBlock: to,
-          }),
-        NOXA_ADDRESSES.deployBlock,
-        head,
-        options.logOptions ?? {},
-      ),
+      // One query per factory: the endpoint allows a 10,000,000-block span for a
+      // single address but only 100,000 once the address filter has several
+      // values, which turns a full-history scan into over a thousand calls.
+      Promise.all(
+        ODYSSEY_FACTORIES.map((factory) =>
+          fetchLogRange(
+            (from, to) =>
+              client.public.getLogs({
+                address: factory,
+                event: odysseyTokenCreatedEvent,
+                args: { creator: deployer },
+                fromBlock: from,
+                toBlock: to,
+              }),
+            NOXA_ADDRESSES.deployBlock,
+            head,
+            options.logOptions ?? {},
+          ),
+        ),
+      ).then((perFactory) => perFactory.flat()),
     ])
 
     const launches: PriorLaunch[] = []

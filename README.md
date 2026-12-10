@@ -1,11 +1,11 @@
-# hood-alerts
+# hood-alerts: Telegram and Discord alert bots for Robinhood Chain memecoins
 
 <!-- three.ws:badges -->
 [![GitHub stars](https://img.shields.io/github/stars/nirholas/robinhood-chain-alerts?style=flat&logo=github)](https://github.com/nirholas/robinhood-chain-alerts/stargazers) [![Last commit](https://img.shields.io/github/last-commit/nirholas/robinhood-chain-alerts?style=flat)](https://github.com/nirholas/robinhood-chain-alerts/commits) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat)](https://github.com/nirholas/robinhood-chain-alerts/pulls) [![AI agent friendly](https://img.shields.io/badge/AI%20agents-AGENTS.md%20%2B%20llms.txt-6d5dfc?style=flat)](https://github.com/nirholas/robinhood-chain-alerts/blob/HEAD/AGENTS.md)
 <!-- /three.ws:badges -->
 
 
-**Telegram and Discord alert bots for [Robinhood Chain](https://docs.robinhood.com/chain/) memecoins (chain ID 4663): new launches, graduations, whale trades. Hosted service, free and premium tier.**
+**hood-alerts is a self-hostable TypeScript library and service that watches [Robinhood Chain](https://docs.robinhood.com/chain/) (chain ID 4663) and sends Telegram and Discord alerts for memecoin launches, bonding-curve trades, graduations and whale trades.** It ships as the npm package `hood-alerts` (version `0.1.1`) from this repository, `robinhood-chain-alerts`, and runs as an event pipeline you import, a bot you configure, or a Docker image with SQLite state.
 
 Chain watching is not this package's job. [`hoodchain`](https://github.com/nirholas/robinhood-chain-sdk) already has the launchpad watchers, the sequencer firehose and the Uniswap v3 quote path, and [`hoodkit`](https://github.com/nirholas/robinhood-chain-kit) has the swap decoding. hood-alerts is everything above them, which is where an alert product actually lives:
 
@@ -14,9 +14,9 @@ Chain watching is not this package's job. [`hoodchain`](https://github.com/nirho
 - **delivery adapters** that get escaping and rate limiting right on both platforms,
 - the **bot** command surface,
 - an enforced **tier policy**,
-- and a **hosted service** that survives a restart mid-stream without double-sending or silently skipping a block.
+- and a **self-hosted service** that survives a restart mid-stream without double-sending or silently skipping a block.
 
-Docs: **https://nirholas.github.io/hood-alerts/**
+Docs: **https://nirholas.github.io/robinhood-chain-alerts/** (FAQ at [#faq](https://nirholas.github.io/robinhood-chain-alerts/#faq))
 
 ## The thing most memecoin alert bots get wrong
 
@@ -62,43 +62,51 @@ There is no hardcoded price anywhere in this package.
 
 ### Evidence: every source decoded against mainnet
 
-`npm run verify:chain` runs the whole read path against the public RPC with no credentials, no database and no writes. Replaying the launchpads' first 1.44 million blocks:
+`npm run verify:chain` runs the whole read path against the public RPC with no credentials, no database and no writes. This is a run from 2026-12-10, replaying the launchpads' first 1.44 million blocks (the ETH price and the head block are whatever the chain says at run time, so the dollar figures move between runs):
 
 ```
 $ FROM_BLOCK=61688 TO_BLOCK=1500000 npm run verify:chain
 
-chain 4663, head block 15010850
-ETH/USD from live Uniswap v3 liquidity: $1905.26
+chain 4663, head block 134632798
+ETH/USD from live Uniswap v3 liquidity: $1460.29
 
 scanning blocks 61688 to 1500000 (1438313 blocks)
 
-NOXA launches        2621 events  217029ms
-  launch       ? 0x6399E2Bd8af62C0ac13f55613C3469b67332a6Fd $266.74 block 61869
-  launch       HUSK 0x57EB9C9153cfE0277F91Ff8B8604C2D3006a9196 $9.53 block 61987
-  launch       JOHN 0x1E963A1539681d0B877570F8bdC000cbE8404fC4 $95.26 block 62204
-Odyssey launches        4 events  757ms
+NOXA launches        2621 events  219026ms
+  launch       ROBINDOG 0x6399E2Bd8af62C0ac13f55613C3469b67332a6Fd $204.44 block 61869
+  launch       HUSK 0x57EB9C9153cfE0277F91Ff8B8604C2D3006a9196 $7.30 block 61987
+  launch       JOHN 0x1E963A1539681d0B877570F8bdC000cbE8404fC4 $73.01 block 62204
+Odyssey launches        4 events  1951ms
   launch       ROBIN 0xfB4729659eeF22Bfc1c2B680F6F873f8147aaaab unpriced block 983265
-Odyssey curve trades  110 events  2482ms
-  curve_trade  ROBIN 0xfB4729659eeF22Bfc1c2B680F6F873f8147aaaab $18.67 block 983265
-Odyssey graduations     1 events  344ms
-  graduation   ROBIN 0xfB4729659eeF22Bfc1c2B680F6F873f8147aaaab $7618.47 block 1048638
-Whale trades         4045 events  83886ms
-  whale_trade  CHEEMS 0xdaA213A0Bd8B048D6022e2c46df877E8A204072b $190.46 block 1439024
+  launch       STARDOGE 0x4fdeE044Ef55707334886256F8cf4F02F7d87623 unpriced block 1046896
+  launch       SOLHOOD 0xa5270080aA3b95ea0e7B2F5674ecc11D574f2d5e unpriced block 1172940
+Odyssey curve trades  110 events  3360ms
+  curve_trade  ROBIN 0xfB4729659eeF22Bfc1c2B680F6F873f8147aaaab $14.33 block 983265
+  curve_trade  ROBIN 0xfB4729659eeF22Bfc1c2B680F6F873f8147aaaab $71.64 block 1005590
+  curve_trade  ROBIN 0xfB4729659eeF22Bfc1c2B680F6F873f8147aaaab $71.64 block 1006117
+Odyssey graduations     1 events  1548ms
+  graduation   ROBIN 0xfB4729659eeF22Bfc1c2B680F6F873f8147aaaab $5846.07 block 1048638
+Whale trades            4 events  70053ms
+  whale_trade  LECS 0xF3586397D2aD59D48dbEA600384c72B532b8e686 $519.98 block 1421103
+  whale_trade  LECS 0xF3586397D2aD59D48dbEA600384c72B532b8e686 $539.55 block 1423391
+  whale_trade  LECS 0x4C401DD77446298E18cCcc4271C0924c27F1Ad9f $511.86 block 1428829
 
 pools discovered and registered for whale watching: 2622
 ```
 
-Read the ROBIN token across those four lines and the taxonomy proves itself: a curve opens (`launch`, unpriced, because a curve holds no pool), trades on the curve (`curve_trade`, priced through the ETH leg), then fills and migrates (`graduation`, $7,618.47 of liquidity seeded). NOXA tokens never appear in the middle two rows, because they cannot. The first NOXA launch has no `symbol()` and renders as `?` rather than dropping the alert.
+Read the ROBIN token across those rows and the taxonomy proves itself: a curve opens (`launch`, unpriced, because a curve holds no pool), trades on the curve (`curve_trade`, priced through the ETH leg), then fills and migrates (`graduation`, $5,846.07 of liquidity seeded at that run's ETH price). NOXA tokens never appear in the middle two rows, because they cannot.
 
-The whale row also shows the pool set working: 2,622 pools were discovered from launchpad activity during the same scan, and the whale watcher queried exactly those.
+The whale row shows the pool set at work: 2,622 pools were discovered from launchpad activity during the same scan, and the whale watcher queried the 400 newest of them (the `WHALE_POOL_LIMIT` default) with a `$500` floor (the script's `WHALE_MIN_USD` default), which is why it reports 4 trades and not thousands. The public RPC now caps a request spanning several addresses at 100,000 blocks, so this replay also exercises the windowing in `fetchLogRange`.
 
 ## Install
 
 ```bash
-npm install hood-alerts hoodchain hoodkit viem
+npm install hood-alerts@0.1.1 hoodchain hoodkit viem
 ```
 
-Node >= 20. `hoodchain`, `hoodkit` and `viem` are peer dependencies.
+Node `^22.20.0 || >=24.5.0` (the `engines` range in `package.json`; the service stores state with Node's built-in `node:sqlite`). `hoodchain`, `hoodkit` and `viem` are peer dependencies.
+
+**Pin `0.1.1`.** This repository is the source of `hood-alerts@0.1.1`. As of 2026-12-10 the npm `latest` tag points to `0.2.0`, a different MIT-licensed package with a single entry point and no `hood-alerts/events`, `hood-alerts/rules`, `hood-alerts/notifiers`, `hood-alerts/bot`, `hood-alerts/tiers` or `hood-alerts/service` subpaths, so a bare `npm install hood-alerts` does not give you the API documented below.
 
 ## Quickstart: the event pipeline
 
@@ -182,7 +190,7 @@ Evaluation is lazy and ordered: cheap in-memory filters run before anything that
 
 Nothing is scraped, self-reported or scored by a model.
 
-- **Prior launches**: `TokenLaunched` logs on the NOXA factory indexed by `deployer`, plus `TokenCreated` on the three Odyssey factories indexed by `creator`. Both queries are topic-selective, so the RPC serves the full chain history in one call each. Counted relative to the event's own block, so replaying a historical range gives the same answer twice.
+- **Prior launches**: `TokenLaunched` logs on the NOXA factory indexed by `deployer`, plus `TokenCreated` on the three Odyssey factories indexed by `creator`. Both queries are topic-selective. The public RPC caps one request at 10,000,000 blocks for a single address (100,000 when the address filter has several), so `fetchLogRange` reads that limit from the error and walks the history in windows; the three Odyssey factories are queried one address at a time to keep the window count low. Counted relative to the event's own block, so replaying a historical range gives the same answer twice.
 - **LP locked**: `NonfungiblePositionManager.ownerOf(positionId)` equals the NOXA locker contract. That is the launchpad's own permanent-lock mechanism, read directly rather than trusted from a UI badge.
 - **Drained**: a prior launch whose pool quote reserve is now below the rug threshold (default $50). This is a **heuristic** and is labelled as one everywhere it appears: a token that never traded and a token whose liquidity was pulled both end up with an empty pool. Pair it with `minPriorLaunches` for a meaningful signal.
 
@@ -224,6 +232,8 @@ npm install
 npm run build
 DRY_RUN=1 npm start
 ```
+
+`npm start` and `npm run dev` load `.env` from the working directory (`node --env-file-if-exists=.env`). The Docker image does not copy a `.env`; pass variables with `-e` or `--env-file`.
 
 ```bash
 docker build -t hood-alerts .
@@ -358,16 +368,52 @@ A deliberate non-choice: hood-alerts does **not** wire the sibling `hood402` x40
 - **The rug figure is a heuristic**, defined precisely above. It is evidence, not a verdict.
 - **Rate-limit quota is consumed at enqueue, not at send.** An alert that is queued and then dead-lettered still counted against the hour. Counting at send time would let one block's events blow through every cap before the first delivery.
 - **The public RPC throttles bursts.** Above a few hundred tracked pools, set `ROBINHOOD_RPC_URL` to a dedicated endpoint.
+- **There is no shared bot to subscribe to.** This repository is the code. You create the Telegram bot or Discord application, run the service, and decide who is premium.
+- **Alerts cover memecoin launchpad activity only.** The four event kinds above are the whole taxonomy: there are no price-move, holder-milestone or X (Twitter) posting alerts in this package.
 
 ## Development
 
 ```bash
 npm install
 npm run typecheck
-npm test               # 219 tests
+npm test               # 224 tests
 npm run build
 npm run verify:chain   # against the real RPC, no credentials
 ```
+
+## FAQ
+
+### What is hood-alerts?
+
+hood-alerts is a TypeScript library and self-hostable service that reads Robinhood Chain (chain ID 4663) logs and delivers alerts to Telegram and Discord. It emits four event kinds: `launch`, `curve_trade`, `graduation` and `whale_trade`, from the NOXA and The Odyssey launchpads and from Uniswap v3 swaps on tracked memecoin pools.
+
+### Why does `npm install hood-alerts` not match this README?
+
+The npm `latest` tag for `hood-alerts` is `0.2.0`, a different package (MIT license, one entry point, a different detector set). This repository is the source of `0.1.1`, so install `hood-alerts@0.1.1` to get the `hood-alerts/events`, `/rules`, `/notifiers`, `/bot`, `/tiers` and `/service` subpaths documented here, or clone the repository and run `npm run build`.
+
+### Do I need API keys, an RPC key or a database to try it?
+
+No. The service starts with no credentials against the public mainnet RPC (`https://rpc.mainnet.chain.robinhood.com`), and `DRY_RUN=1` renders and logs every alert instead of sending it. State lives in one SQLite file (`DB_PATH`, default `./data/hood-alerts.sqlite`) written with Node's built-in `node:sqlite`. You only need a Telegram bot token, a Discord webhook URL or a Discord application when you want real delivery.
+
+### Which launchpads and networks does it watch?
+
+NOXA and The Odyssey on Robinhood Chain mainnet. Testnet (chain 46630) has neither launchpad, so `createEventSources` throws and the service refuses `NETWORK=testnet` instead of reporting an empty chain. Whale trades come from Uniswap v3 `Swap` logs on a tracked pool set (at most `WHALE_POOL_LIMIT`, default 400, newest first, plus every subscriber's watchlist), not from every pool on the chain.
+
+### Why is there no graduation alert for NOXA tokens?
+
+NOXA is an instant launcher: it creates a Uniswap v3 pool and locks the LP NFT in the launch transaction, so there is no bonding curve to fill. Only The Odyssey emits `PoolMigrated`. A rule such as `{ kinds: ['graduation'], launchpads: ['noxa'] }` is rejected by `safeParseRule` because it can never fire.
+
+### How does it avoid duplicate or missed alerts after a restart?
+
+Each delivery has the primary key `eventId|subscriptionId|ruleId`, built from the transaction hash and log index, so re-reading a block range inserts nothing twice. The block cursor advances only after every event in a chunk is committed to the outbox, and rows left in `sending` by a crash return to `pending` on startup. One window remains: if the process dies after Telegram or Discord accepted a message and before the row is marked `sent`, that alert is sent twice, because neither API takes an idempotency key.
+
+### Where do the USD values come from?
+
+USDG legs count as dollars (6 decimals). ETH legs are priced by asking `hoodchain` for the real output of selling 1 WETH into USDG across the fee tiers and two-hop routes, cached for 30 seconds. Anything else has `usdValue: null`, and `minUsd` and `maxUsd` rules never match a null. No price is hardcoded.
+
+### How do the free and premium tiers work, and does it use x402?
+
+The tier table in `TIER_POLICIES` is enforced by `createEntitlementGate`: free allows 1 subscription, 3 rules and 30 alerts per hour with a 60 second delay; premium allows 10 subscriptions, 50 rules and 2,000 alerts per hour with no delay. Premium comes from `PREMIUM_SUBSCRIBERS` or `ALL_PREMIUM=1` by default, or from USDG `Transfer` logs sent to your `USDG_RECEIVER` by a signature-linked wallet when `ENTITLEMENTS` is `usdg` or `both`. It does not use x402, because x402 prices one HTTP request and a subscription is not one.
 
 ## License
 

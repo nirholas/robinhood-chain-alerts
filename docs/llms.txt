@@ -1,0 +1,18 @@
+# hood-alerts
+
+> hood-alerts is a self-hostable TypeScript library and service that watches Robinhood Chain (chain ID 4663) and sends Telegram and Discord alerts for NOXA and The Odyssey memecoin launches, bonding-curve trades, graduations and whale trades. Source repository: robinhood-chain-alerts. npm package: hood-alerts, install version 0.1.1 (the npm latest tag is a different package).
+
+## Docs
+
+- [Overview and event taxonomy](https://nirholas.github.io/robinhood-chain-alerts/): pipeline, launchpad lifecycles, event kinds, tiers, limits, FAQ
+- [FAQ](https://nirholas.github.io/robinhood-chain-alerts/#faq): install pin, credentials, networks, restart safety, USD values, premium
+- [README](https://github.com/nirholas/robinhood-chain-alerts/blob/HEAD/README.md): install, quickstarts, rule schema, bot commands, API table
+- [INTEGRATION.md](https://github.com/nirholas/robinhood-chain-alerts/blob/HEAD/INTEGRATION.md): Telegram and Discord setup, interactions endpoint, paying for premium
+- [Full text for LLMs](https://github.com/nirholas/robinhood-chain-alerts/blob/HEAD/llms-full.txt): the README inlined
+
+## Project
+
+- [Source](https://github.com/nirholas/robinhood-chain-alerts)
+- [Issues](https://github.com/nirholas/robinhood-chain-alerts/issues)
+- [hoodchain, the SDK it is built on](https://github.com/nirholas/robinhood-chain-sdk)
+- [hoodkit, the toolkit it is built on](https://github.com/nirholas/robinhood-chain-kit)

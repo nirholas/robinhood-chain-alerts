@@ -4,7 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>hood-alerts: Telegram and Discord alerts for Robinhood Chain memecoins</title>
-<meta name="description" content="Launch, curve, graduation and whale-trade alerts for Robinhood Chain (chain 4663) memecoins. Schema-validated rules, correct Telegram and Discord escaping and rate limiting, and a hosted service that survives a restart mid-stream.">
+<meta name="description" content="hood-alerts is a self-hostable TypeScript service and library (npm hood-alerts 0.1.1) that sends Telegram and Discord alerts for Robinhood Chain (chain 4663) memecoin launches, bonding-curve trades, graduations and whale trades.">
+<link rel="canonical" href="https://nirholas.github.io/robinhood-chain-alerts/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="hood-alerts">
+<meta property="og:title" content="hood-alerts: Telegram and Discord alerts for Robinhood Chain memecoins">
+<meta property="og:description" content="Self-hostable Telegram and Discord alerts for Robinhood Chain (chain 4663) memecoin launches, curve trades, graduations and whale trades. Schema-validated rules, restart-safe delivery, enforced free and premium tiers.">
+<meta property="og:url" content="https://nirholas.github.io/robinhood-chain-alerts/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="hood-alerts: Telegram and Discord alerts for Robinhood Chain memecoins">
+<meta name="twitter:description" content="Self-hostable Telegram and Discord alerts for Robinhood Chain (chain 4663) memecoin launches, curve trades, graduations and whale trades. Schema-validated rules, restart-safe delivery, enforced free and premium tiers.">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "hood-alerts", "description": "Self-hostable TypeScript service and library that sends Telegram and Discord alerts for NOXA and The Odyssey memecoin launches, bonding-curve trades, graduations and whale trades on Robinhood Chain (chain ID 4663).", "codeRepository": "https://github.com/nirholas/robinhood-chain-alerts", "programmingLanguage": "TypeScript", "url": "https://nirholas.github.io/robinhood-chain-alerts/", "author": {"@type": "Person", "name": "nirholas", "url": "https://github.com/nirholas"}}
+</script>
 <link rel="stylesheet" href="./site.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%A8%3C/text%3E%3C/svg%3E">
 </head>
@@ -18,6 +30,7 @@
       <a href="#lifecycles" class="hide-sm">Launchpads</a>
       <a href="#restart">Restart safety</a>
       <a href="#tiers" class="hide-sm">Tiers</a>
+      <a href="#faq" class="hide-sm">FAQ</a>
       <a href="https://github.com/nirholas/robinhood-chain-alerts">GitHub</a>
     </div>
   </div>
@@ -32,7 +45,7 @@
     mid-stream without double-sending or silently skipping a block.
   </p>
   <div class="cta">
-    <span class="install"><span class="dollar">$</span> npm install hood-alerts hoodchain hoodkit viem</span>
+    <span class="install"><span class="dollar">$</span> npm install hood-alerts@0.1.1 hoodchain hoodkit viem</span>
     <a class="btn primary" href="#taxonomy">See the taxonomy</a>
     <a class="btn" href="https://github.com/nirholas/robinhood-chain-alerts#readme">Read the docs</a>
   </div>
@@ -171,32 +184,33 @@
   <h2>Every source, decoded against mainnet</h2>
   <p class="sub">
     <code>npm run verify:chain</code> runs the whole read path against the public RPC with no
-    credentials, no database and no writes. Replaying the launchpads' first 1.44 million blocks:
+    credentials, no database and no writes. A run from 2026-12-10 over the launchpads' first 1.44
+    million blocks (the ETH price and head block are read at run time, so dollar figures move between runs):
   </p>
-<pre><code>chain 4663, head block 15010850
-ETH/USD from live Uniswap v3 liquidity: $1905.26
+<pre><code>chain 4663, head block 134632798
+ETH/USD from live Uniswap v3 liquidity: $1460.29
 
 scanning blocks 61688 to 1500000 (1438313 blocks)
 
 NOXA launches        2621 events
-  launch       ? 0x6399E2Bd8af62C0ac13f55613C3469b67332a6Fd $266.74 block 61869
-  launch       HUSK 0x57EB9C9153cfE0277F91Ff8B8604C2D3006a9196 $9.53 block 61987
+  launch       ROBINDOG 0x6399E2Bd8af62C0ac13f55613C3469b67332a6Fd $204.44 block 61869
+  launch       HUSK 0x57EB9C9153cfE0277F91Ff8B8604C2D3006a9196 $7.30 block 61987
 Odyssey launches        4 events
   launch       ROBIN 0xfB4729659eeF22Bfc1c2B680F6F873f8147aaaab unpriced block 983265
 Odyssey curve trades  110 events
-  curve_trade  ROBIN 0xfB4729659eeF22Bfc1c2B680F6F873f8147aaaab $18.67 block 983265
+  curve_trade  ROBIN 0xfB4729659eeF22Bfc1c2B680F6F873f8147aaaab $14.33 block 983265
 Odyssey graduations     1 events
-  graduation   ROBIN 0xfB4729659eeF22Bfc1c2B680F6F873f8147aaaab $7618.47 block 1048638
-Whale trades         4045 events
-  whale_trade  CHEEMS 0xdaA213A0Bd8B048D6022e2c46df877E8A204072b $190.46 block 1439024
+  graduation   ROBIN 0xfB4729659eeF22Bfc1c2B680F6F873f8147aaaab $5846.07 block 1048638
+Whale trades            4 events
+  whale_trade  LECS 0xF3586397D2aD59D48dbEA600384c72B532b8e686 $519.98 block 1421103
 
 pools discovered and registered for whale watching: 2622</code></pre>
   <p class="sub">
-    Follow ROBIN down those four rows and the taxonomy proves itself: a curve opens (unpriced,
-    because a curve holds no pool), trades on the curve, then fills and migrates with $7,618.47 of
-    liquidity seeded. NOXA tokens never appear in the middle two rows, because they cannot. The
-    first NOXA token has no <code>symbol()</code> and renders as <code>?</code> rather than
-    dropping the alert.
+    Follow ROBIN down those rows and the taxonomy proves itself: a curve opens (unpriced, because a
+    curve holds no pool), trades on the curve, then fills and migrates with $5,846.07 of liquidity
+    seeded at that run's ETH price. NOXA tokens never appear in the middle two rows, because they
+    cannot. The whale watcher queried the 400 newest of the 2,622 pools with a $500 floor, which is
+    why it reports 4 trades.
   </p>
   <div class="callout">
     <strong>No hardcoded prices.</strong> USDG legs are dollars by definition (the chain's fully
@@ -330,6 +344,44 @@ pools discovered and registered for whale watching: 2622</code></pre>
     <div class="card">
       <h3>Measure tradeable depth</h3>
       <p>Liquidity filters read total pool reserves. For concentrated positions the reserve inside the active tick can be far smaller.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="faq">
+  <h2>FAQ</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>What is hood-alerts?</h3>
+      <p>A TypeScript library and self-hostable service that reads Robinhood Chain (chain ID 4663) logs and delivers alerts to Telegram and Discord. It emits four event kinds: <code>launch</code>, <code>curve_trade</code>, <code>graduation</code> and <code>whale_trade</code>.</p>
+    </div>
+    <div class="card">
+      <h3>Why does <code>npm install hood-alerts</code> not match these docs?</h3>
+      <p>The npm <code>latest</code> tag is 0.2.0, a different package. This repository is the source of 0.1.1, so install <code>hood-alerts@0.1.1</code> to get the <code>hood-alerts/events</code>, <code>/rules</code>, <code>/notifiers</code>, <code>/bot</code>, <code>/tiers</code> and <code>/service</code> subpaths.</p>
+    </div>
+    <div class="card">
+      <h3>Do I need API keys or a database to try it?</h3>
+      <p>No. The service starts with no credentials against the public mainnet RPC, and <code>DRY_RUN=1</code> logs every alert instead of sending it. State is one SQLite file written with Node's built-in <code>node:sqlite</code>.</p>
+    </div>
+    <div class="card">
+      <h3>Which launchpads and networks does it watch?</h3>
+      <p>NOXA and The Odyssey on Robinhood Chain mainnet. Testnet has neither launchpad, so the service refuses it instead of reporting an empty chain.</p>
+    </div>
+    <div class="card">
+      <h3>Why is there no graduation alert for NOXA tokens?</h3>
+      <p>NOXA creates the Uniswap v3 pool and locks the LP in the launch transaction, so there is no bonding curve to fill. A rule asking for a NOXA graduation is rejected at validation time because it can never fire.</p>
+    </div>
+    <div class="card">
+      <h3>How does it avoid duplicate or missed alerts after a restart?</h3>
+      <p>Every delivery has the key <code>eventId|subscriptionId|ruleId</code>, the block cursor advances only after a chunk is committed, and rows stuck in <code>sending</code> return to the queue on startup. The one open window is a crash after the platform accepted a message and before the row was marked sent.</p>
+    </div>
+    <div class="card">
+      <h3>Where do the USD values come from?</h3>
+      <p>USDG legs are dollars. ETH legs are priced by quoting a sale of 1 WETH into USDG through live Uniswap v3 liquidity, cached for 30 seconds. Anything else is <code>null</code>, and a <code>minUsd</code> rule never matches it.</p>
+    </div>
+    <div class="card">
+      <h3>Does it use x402 for premium?</h3>
+      <p>No. Premium comes from configuration, or from USDG <code>Transfer</code> logs sent to your receiving address by a signature-linked wallet. x402 prices one HTTP request, and a subscription is not one.</p>
     </div>
   </div>
 </section>

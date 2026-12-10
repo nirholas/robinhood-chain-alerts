@@ -1,6 +1,6 @@
 # robinhood-chain-alerts
 
-> Telegram + Discord alert bots for Robinhood Chain memecoins: new launches, graduations, whale trades. Hosted service, free + premium tier.
+> hood-alerts is a self-hostable TypeScript library and service that watches Robinhood Chain (chain ID 4663) and sends Telegram and Discord alerts for NOXA and The Odyssey memecoin launches, bonding-curve trades, graduations and whale trades. Repository name robinhood-chain-alerts, npm package hood-alerts (install 0.1.1; the npm latest tag is a different package).
 
 robinhood-chain-alerts is an open-source repository by nirholas, part of the three.ws ecosystem.
 
@@ -10,6 +10,8 @@ robinhood-chain-alerts is an open-source repository by nirholas, part of the thr
 - [The thing most memecoin alert bots get wrong](https://github.com/nirholas/robinhood-chain-alerts/blob/HEAD/README.md#the-thing-most-memecoin-alert-bots-get-wrong)
 - [Event taxonomy](https://github.com/nirholas/robinhood-chain-alerts/blob/HEAD/README.md#event-taxonomy)
 - [Install](https://github.com/nirholas/robinhood-chain-alerts/blob/HEAD/README.md#install)
+- [FAQ](https://github.com/nirholas/robinhood-chain-alerts/blob/HEAD/README.md#faq)
+- [Docs site](https://nirholas.github.io/robinhood-chain-alerts/)
 - [Quickstart: the event pipeline](https://github.com/nirholas/robinhood-chain-alerts/blob/HEAD/README.md#quickstart-the-event-pipeline)
 - [Quickstart: rules and delivery](https://github.com/nirholas/robinhood-chain-alerts/blob/HEAD/README.md#quickstart-rules-and-delivery)
 - [Rules are data](https://github.com/nirholas/robinhood-chain-alerts/blob/HEAD/README.md#rules-are-data)

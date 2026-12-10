@@ -1,7 +1,7 @@
 {
   "name": "hood-alerts",
   "version": "0.1.1",
-  "description": "Telegram + Discord alert bots for Robinhood Chain memecoins (chain ID 4663): normalized launch/curve/graduation/whale events, a schema-validated rule engine, rate-limit-correct notifiers, and a restart-safe hosted service with SQLite state.",
+  "description": "Telegram + Discord alert bots for Robinhood Chain memecoins (chain ID 4663): normalized launch/curve/graduation/whale events, a schema-validated rule engine, rate-limit-correct notifiers, and a restart-safe self-hosted service with SQLite state.",
   "keywords": [
     "robinhood",
     "robinhood-chain",
@@ -13,7 +13,12 @@
     "odyssey",
     "whale-alerts",
     "uniswap",
-    "viem"
+    "uniswap-v3",
+    "viem",
+    "evm",
+    "web3",
+    "alert-bot",
+    "bonding-curve"
   ],
   "license": "SEE LICENSE IN LICENSE",
   "author": "nirholas (https://x.com/nichxbt)",

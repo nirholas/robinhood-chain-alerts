@@ -1,5 +1,5 @@
 /**
- * The deployable hosted service: durable SQLite state, a restart-safe block
+ * The deployable service: durable SQLite state, a restart-safe block
  * cursor, an outbox with retries, health and metrics endpoints, structured
  * logging and graceful shutdown.
  *

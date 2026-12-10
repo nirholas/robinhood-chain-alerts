@@ -17,7 +17,7 @@ export const sleep = (ms: number): Promise<void> =>
 export function resolveFetch(injected?: FetchLike): FetchLike {
   if (injected) return injected
   if (typeof globalThis.fetch !== 'function') {
-    throw new Error('hood-alerts: global fetch is unavailable (Node 20+ required), and none was injected')
+    throw new Error('hood-alerts: global fetch is unavailable (Node 22.20+ required), and none was injected')
   }
   return globalThis.fetch as unknown as FetchLike
 }

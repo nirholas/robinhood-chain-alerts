@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: If you use this software, please cite it as below.
 title: "robinhood-chain-alerts"
-abstract: "Telegram + Discord alert bots for Robinhood Chain memecoins: new launches, graduations, whale trades. Hosted service, free + premium tier."
+abstract: "Self-hostable Telegram and Discord alert bots for Robinhood Chain (chain ID 4663) memecoins: new launches, bonding-curve trades, graduations and whale trades, with a rule engine and free and premium tiers."
 repository-code: "https://github.com/nirholas/robinhood-chain-alerts"
 url: "https://three.ws"
 authors:

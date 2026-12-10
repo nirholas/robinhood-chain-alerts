@@ -5,7 +5,7 @@
  * Chain watching is `hoodchain` and `hoodkit`. This package is everything
  * above them: a normalized event taxonomy over both launchpads, a
  * schema-validated rule engine, rate-limit-correct delivery adapters, the bot
- * command surface, an enforced tier policy, and a restart-safe hosted service.
+ * command surface, an enforced tier policy, and a restart-safe self-hosted service.
  *
  * @packageDocumentation
  */

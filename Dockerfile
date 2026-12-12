@@ -2,7 +2,7 @@
 #   docker build -t hood-alerts .
 #   docker run --rm -p 8080:8080 -v hood-alerts-data:/app/data \
 #     -e TELEGRAM_BOT_TOKEN=... hood-alerts
-FROM node:22-slim AS build
+FROM node:26-slim AS build
 WORKDIR /app
 
 # Install with dev dependencies so the TypeScript build can run, then build.
@@ -15,14 +15,14 @@ RUN npm run build
 # Reinstall production-only dependencies for the runtime layer. `hoodchain`,
 # `hoodkit` and `viem` are peer dependencies, so they are installed explicitly:
 # a peer is a contract with the consumer, and the image is the consumer.
-FROM node:22-slim AS deps
+FROM node:26-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm install --omit=dev --no-audit --no-fund \
   && npm install --no-save --omit=dev --no-audit --no-fund \
      hoodchain@^0.1.1 hoodkit@^0.1.0 viem@^2.55.0
 
-FROM node:22-slim AS runtime
+FROM node:26-slim AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 

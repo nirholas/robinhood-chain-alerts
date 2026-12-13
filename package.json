@@ -107,7 +107,7 @@
     "viem": "^2.58.10"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.12",
     "hoodchain": "^0.1.1",
     "hoodkit": "^0.1.1",
     "tsup": "^9.0.0",
